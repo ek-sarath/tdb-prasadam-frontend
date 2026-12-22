@@ -1,8 +1,10 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { CartLines } from '../components/CartLines'
 import { EmptyState } from '../components/EmptyState'
+import { OrderForm } from '../components/OrderForm'
 import { useCart } from '../hooks/useCart'
+import { useCounters } from '../hooks/useCounters'
 import { calculateTotal, formatRupees } from '../utils/money'
 
 function removeButtonId(itemId: string): string {
@@ -11,6 +13,8 @@ function removeButtonId(itemId: string): string {
 
 export function CartPage() {
   const { cart, changeQuantity, removeFromCart } = useCart()
+  const countersQuery = useCounters(cart?.templeId)
+  const [hasValidDetails, setHasValidDetails] = useState(false)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const navigate = useNavigate()
 
@@ -57,6 +61,18 @@ export function CartPage() {
               </strong>
             </p>
           </section>
+          <div className="rounded-control border-2 border-leaf bg-surface p-5 lg:p-8">
+            <OrderForm
+              counters={countersQuery.data ?? []}
+              isLoadingCounters={countersQuery.isFetching}
+              hasCounterError={countersQuery.isLoadingError && !countersQuery.isFetching}
+              onRetryCounters={() => void countersQuery.refetch()}
+              onSubmit={() => setHasValidDetails(true)}
+            />
+            <p role="status" className="mt-4 text-lg font-semibold text-success">
+              {hasValidDetails && 'Your details are complete.'}
+            </p>
+          </div>
         </div>
       ) : (
         <EmptyState
