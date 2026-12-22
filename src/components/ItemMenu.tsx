@@ -16,7 +16,7 @@ export function ItemMenu({ items, quantityOf, onAdd, onQuantityChange }: ItemMen
   }
 
   return (
-    <ul className="divide-y-2 divide-leaf-tint">
+    <ul aria-label="Prasadam items" className="menu-scroll divide-y-2 divide-leaf-tint">
       {items.map((item) => (
         <li key={item.id} className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 py-3">
           <span className="flex w-full items-baseline gap-3 sm:w-auto sm:flex-1">
