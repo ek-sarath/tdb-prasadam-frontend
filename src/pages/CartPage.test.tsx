@@ -74,3 +74,23 @@ test('the complete message goes away when the details are edited', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent('Enter a 10-digit mobile number')
   expect(screen.queryByText('Your details are complete.')).not.toBeInTheDocument()
 })
+
+test("Back to temples opens the cart's temple", async () => {
+  const user = renderApp('/?temple=ambalapuzha')
+  await user.click(await screen.findByRole('button', { name: 'Add Palpayasam' }))
+  await user.click(screen.getByRole('link', { name: 'View cart' }))
+
+  await user.click(screen.getByRole('link', { name: 'Back to temples' }))
+
+  expect(await screen.findByRole('radio', { name: /Ambalapuzha/ })).toBeChecked()
+})
+
+test('the header links to the temples and marks the current page', async () => {
+  const user = renderApp('/cart')
+  expect(screen.getByRole('link', { name: 'Cart (0)' })).toHaveAttribute('aria-current', 'page')
+
+  await user.click(screen.getByRole('link', { name: 'Temples & prasadam' }))
+
+  expect(await screen.findByRole('group', { name: 'Choose a temple' })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Temples & prasadam' })).toHaveAttribute('aria-current', 'page')
+})
