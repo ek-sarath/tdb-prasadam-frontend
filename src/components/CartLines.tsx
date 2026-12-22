@@ -32,7 +32,7 @@ export function CartLines({ lines, removeButtonId, onQuantityChange, onRemove }:
               type="button"
               aria-label={`Remove ${line.name}`}
               onClick={() => onRemove(line.itemId)}
-              className="min-h-11 cursor-pointer rounded-control px-3 font-semibold text-danger underline underline-offset-4 hover:bg-danger-tint"
+              className="min-h-11 cursor-pointer rounded-control px-3 font-semibold text-danger underline underline-offset-4 hover:bg-danger-tint disabled:cursor-not-allowed disabled:text-ink-soft"
             >
               Remove
             </button>
