@@ -29,6 +29,19 @@ export type OrderLine = {
   quantity: number
 }
 
+export type Cart = {
+  templeId: string
+  templeName: string
+  lines: OrderLine[]
+}
+
+export type OrderFormValues = {
+  devoteeName: string
+  phone: string
+  counterId: string
+  collectionDate: string
+}
+
 export type Order = {
   id: string
   templeId: string
