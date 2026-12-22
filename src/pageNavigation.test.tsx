@@ -1,6 +1,23 @@
-import { screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { StrictMode } from 'react'
+import { BrowserRouter } from 'react-router'
 import { expect, test } from 'vitest'
+import { App } from './App'
+import { AppProviders } from './AppProviders'
 import { renderApp } from './test/renderApp'
+
+function renderInBrowserHistory() {
+  return render(
+    <StrictMode>
+      <AppProviders>
+        <BrowserRouter useTransitions={false}>
+          <App />
+        </BrowserRouter>
+      </AppProviders>
+    </StrictMode>,
+  )
+}
 
 test('the skip link is the first stop and moves focus to the main content', async () => {
   const user = renderApp()
@@ -26,4 +43,28 @@ test('opening another page moves focus to its heading and updates the page title
 
   expect(screen.getByRole('heading', { name: 'Orders' })).toHaveFocus()
   expect(document.title).toBe('Orders | Prasadam pre-order')
+})
+
+test('going back moves focus to the heading of the page shown first', async () => {
+  window.history.replaceState(null, '', '/orders')
+  const user = userEvent.setup()
+  renderInBrowserHistory()
+  await user.click(screen.getByRole('link', { name: 'Cart (0)' }))
+
+  window.history.back()
+
+  await waitFor(() => expect(screen.getByRole('heading', { name: 'Orders' })).toHaveFocus())
+})
+
+test('refreshing a page reached by a link leaves focus alone', async () => {
+  window.history.replaceState(null, '', '/orders')
+  const user = userEvent.setup()
+  const { unmount } = renderInBrowserHistory()
+  await user.click(screen.getByRole('link', { name: 'Cart (0)' }))
+  unmount()
+
+  renderInBrowserHistory()
+
+  expect(screen.getByRole('heading', { name: 'Your cart' })).toBeInTheDocument()
+  expect(document.body).toHaveFocus()
 })

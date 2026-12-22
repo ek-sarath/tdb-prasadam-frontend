@@ -1,4 +1,5 @@
-import { Link, NavLink, Outlet } from 'react-router'
+import { useState } from 'react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useCart } from '../hooks/useCart'
 import { countItems } from '../utils/cart'
 import { LeafPattern } from './LeafPattern'
@@ -11,6 +12,11 @@ const navLinkClass =
 
 export function Layout() {
   const { cart } = useCart()
+  const { pathname } = useLocation()
+  const [firstPathname] = useState(pathname)
+  const [hasChangedPage, setHasChangedPage] = useState(false)
+
+  if (!hasChangedPage && pathname !== firstPathname) setHasChangedPage(true)
 
   return (
     <>
@@ -41,7 +47,7 @@ export function Layout() {
         </div>
       </header>
       <main id={MAIN_ID} tabIndex={-1} className="mx-auto max-w-6xl px-4 py-6 lg:py-10">
-        <Outlet />
+        <Outlet context={hasChangedPage} />
       </main>
     </>
   )
