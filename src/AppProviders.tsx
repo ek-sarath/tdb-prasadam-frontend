@@ -10,8 +10,8 @@ export function AppProviders({ children }: AppProvidersProps) {
     () =>
       new QueryClient({
         defaultOptions: {
-          queries: { retry: false },
-          mutations: { retry: false },
+          queries: { retry: false, networkMode: 'always' },
+          mutations: { retry: false, networkMode: 'always' },
         },
       }),
   )

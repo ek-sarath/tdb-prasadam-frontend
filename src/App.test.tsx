@@ -1,17 +1,10 @@
-import { render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
-import { App } from './App'
-import { AppProviders } from './AppProviders'
+import { renderApp } from './test/renderApp'
 
-test('shows the home page at the root address', () => {
-  render(
-    <AppProviders>
-      <MemoryRouter>
-        <App />
-      </MemoryRouter>
-    </AppProviders>,
-  )
+test('shows the items page at the root address', async () => {
+  renderApp()
 
-  expect(screen.getByRole('heading', { name: 'Prasadam pre-order' })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Prasadam pre-order' })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: 'Prasadam at Sabarimala' })).toBeInTheDocument()
 })
