@@ -1,7 +1,7 @@
 import type { OrderStatus } from '../types'
 
 const STATUS_STYLES: Record<OrderStatus, string> = {
-  Pending: 'bg-turmeric text-ink',
+  Pending: 'bg-turmeric-tint text-ink',
   Collected: 'bg-success-tint text-success',
   Cancelled: 'bg-danger-tint text-danger',
 }

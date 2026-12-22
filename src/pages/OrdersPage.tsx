@@ -100,7 +100,7 @@ export function OrdersPage() {
       <OrderFilterPanel filters={filters} onChange={changeFilters} onClear={clearFilters} />
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4">
         <h1 ref={headingRef} id="orders-heading" tabIndex={-1} className="text-3xl lg:text-4xl">
-          Orders to collect
+          Orders
         </h1>
         <p role="status" className="text-lg font-semibold">
           {orderPage && !isFetching && formatOrderCount(orderPage.totalCount)}
