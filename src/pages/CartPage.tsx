@@ -1,10 +1,10 @@
-import { useRef } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { CartLines } from '../components/CartLines'
 import { EmptyState } from '../components/EmptyState'
 import { OrderForm } from '../components/OrderForm'
 import { useCart } from '../hooks/useCart'
 import { useCounters } from '../hooks/useCounters'
+import { usePageHeading } from '../hooks/usePageHeading'
 import { usePlaceOrder } from '../hooks/usePlaceOrder'
 import type { Order, OrderFormValues } from '../types'
 import type { Confirmation } from '../utils/confirmation'
@@ -18,7 +18,7 @@ export function CartPage() {
   const { cart, changeQuantity, removeFromCart, clearCart } = useCart()
   const countersQuery = useCounters(cart?.templeId)
   const { placeOrder, isPlacing, hasFailed, dismissFailure } = usePlaceOrder()
-  const headingRef = useRef<HTMLHeadingElement>(null)
+  const headingRef = usePageHeading('Your cart')
   const navigate = useNavigate()
   const itemsPage = {
     pathname: '/',

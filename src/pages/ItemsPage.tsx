@@ -10,6 +10,7 @@ import { SearchField } from '../components/SearchField'
 import { TemplePicker } from '../components/TemplePicker'
 import { useCart } from '../hooks/useCart'
 import { useItems } from '../hooks/useItems'
+import { usePageHeading } from '../hooks/usePageHeading'
 import { useTemples } from '../hooks/useTemples'
 import type { PrasadamItem } from '../types'
 import { belongsToAnotherTemple, getQuantity } from '../utils/cart'
@@ -19,7 +20,7 @@ export function ItemsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [searchText, setSearchText] = useState('')
   const [replacementItem, setReplacementItem] = useState<PrasadamItem | null>(null)
-  const headingRef = useRef<HTMLHeadingElement>(null)
+  const headingRef = usePageHeading('Choose prasadam')
   const searchRef = useRef<HTMLInputElement>(null)
 
   const { cart, addToCart, changeQuantity } = useCart()
