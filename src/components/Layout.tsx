@@ -1,24 +1,36 @@
 import { Link, NavLink, Outlet } from 'react-router'
+import { useCart } from '../hooks/useCart'
+import { countItems } from '../utils/cart'
 import { LeafPattern } from './LeafPattern'
 
+const navLinkClass =
+  'inline-flex min-h-11 items-center rounded-control px-3 text-lg font-semibold text-surface underline decoration-turmeric decoration-2 underline-offset-4 hover:text-turmeric aria-[current=page]:bg-turmeric aria-[current=page]:text-ink aria-[current=page]:no-underline'
+
 export function Layout() {
+  const { cart } = useCart()
+
   return (
     <>
       <header className="relative overflow-hidden border-b-8 border-turmeric bg-leaf">
         <LeafPattern />
-        <div className="relative mx-auto max-w-6xl px-4 py-5 lg:py-8">
-          <Link
-            to="/"
-            className="inline-flex min-h-11 items-center rounded-control font-display text-3xl font-bold text-turmeric hover:underline lg:text-4xl"
-          >
-            Prasadam pre-order
-          </Link>
-          <p className="text-lg text-surface">Order ahead, collect at the temple counter.</p>
-          <nav aria-label="Main" className="mt-3 flex flex-wrap gap-2">
-            <NavLink
-              to="/orders"
-              className="inline-flex min-h-11 items-center rounded-control border-2 border-turmeric bg-leaf-dark px-4 font-semibold text-surface hover:bg-turmeric hover:text-ink aria-[current=page]:bg-turmeric aria-[current=page]:text-ink"
+        <div className="relative mx-auto max-w-6xl px-4 py-5 sm:flex sm:items-end sm:justify-between lg:py-8">
+          <div>
+            <Link
+              to="/"
+              className="inline-flex min-h-11 items-center rounded-control font-display text-3xl font-bold text-turmeric hover:underline lg:text-4xl"
             >
+              Prasadam pre-order
+            </Link>
+            <p className="text-lg text-surface">Order ahead, collect at the temple counter.</p>
+          </div>
+          <nav aria-label="Main" className="-mx-3 mt-2 flex flex-wrap gap-1 sm:mx-0 sm:mt-0 sm:justify-end">
+            <NavLink to="/" end className={navLinkClass}>
+              Temples & prasadam
+            </NavLink>
+            <NavLink to="/cart" className={navLinkClass}>
+              Cart ({countItems(cart)})
+            </NavLink>
+            <NavLink to="/orders" className={navLinkClass}>
               Counter staff: orders
             </NavLink>
           </nav>

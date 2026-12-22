@@ -27,7 +27,15 @@
   --spacing-menu: max(24rem, calc(100dvh - 14rem));
 }
 
+@utility token-edge {
+  mask: radial-gradient(circle 0.5rem at 50% 0, transparent 96%, #000) 50% 0 / 1.5rem 100% repeat-x;
+}
+
 @layer base {
+  html {
+    scroll-padding-bottom: 7rem;
+  }
+
   body {
     min-width: 20rem;
     background-color: var(--color-page);
@@ -54,6 +62,7 @@
 @utility menu-scroll {
   @media (width >= theme(--breakpoint-lg)) {
     overflow-y: auto;
+    scroll-padding-block: 0.75rem;
     margin-right: -0.75rem;
     padding-right: 0.75rem;
     scrollbar-width: thin;
