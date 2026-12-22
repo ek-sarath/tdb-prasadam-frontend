@@ -11,7 +11,7 @@ import { toLocalIsoDate } from '../utils/date'
 function loadApp() {
   return render(
     <AppProviders>
-      <BrowserRouter>
+      <BrowserRouter useTransitions={false}>
         <App />
       </BrowserRouter>
     </AppProviders>,
