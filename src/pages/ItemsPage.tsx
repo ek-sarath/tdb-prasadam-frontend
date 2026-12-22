@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { CartSummary } from '../components/CartSummary'
+import { ConfirmDialog } from '../components/ConfirmDialog'
 import { EmptyState } from '../components/EmptyState'
 import { ErrorState } from '../components/ErrorState'
 import { ItemMenu } from '../components/ItemMenu'
@@ -11,12 +12,13 @@ import { useCart } from '../hooks/useCart'
 import { useItems } from '../hooks/useItems'
 import { useTemples } from '../hooks/useTemples'
 import type { PrasadamItem } from '../types'
-import { getQuantity } from '../utils/cart'
+import { belongsToAnotherTemple, getQuantity } from '../utils/cart'
 import { matchesSearch } from '../utils/search'
 
 export function ItemsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [searchText, setSearchText] = useState('')
+  const [replacementItem, setReplacementItem] = useState<PrasadamItem | null>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const searchRef = useRef<HTMLInputElement>(null)
 
@@ -42,7 +44,14 @@ export function ItemsPage() {
   }
 
   function addSelectedItem(item: PrasadamItem) {
-    if (selectedTemple) addToCart(selectedTemple, item)
+    if (!selectedTemple) return
+    if (belongsToAnotherTemple(cart, selectedTemple.id)) setReplacementItem(item)
+    else addToCart(selectedTemple, item)
+  }
+
+  function replaceCart() {
+    if (selectedTemple && replacementItem) addToCart(selectedTemple, replacementItem)
+    setReplacementItem(null)
   }
 
   function clearSearch() {
@@ -110,6 +119,18 @@ export function ItemsPage() {
         <div className="px-5 py-2">{renderMenu()}</div>
       </section>
       <CartSummary cart={cart} />
+      {cart && replacementItem && (
+        <ConfirmDialog
+          title="Replace your cart?"
+          confirmLabel="Replace cart"
+          cancelLabel="Keep my cart"
+          onConfirm={replaceCart}
+          onCancel={() => setReplacementItem(null)}
+        >
+          An order is collected at one temple. Adding {replacementItem.name} removes the items you
+          chose from {cart.templeName}.
+        </ConfirmDialog>
+      )}
     </div>
   )
 }
