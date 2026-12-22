@@ -33,4 +33,7 @@ npm run build
 
 ## Pull requests
 
-None yet.
+- [P1: Items list](https://github.com/ek-sarath/tdb-prasadam-frontend/pull/6)
+- [P2: Cart and order form](https://github.com/ek-sarath/tdb-prasadam-frontend/pull/7)
+- [P3: Order confirmation](https://github.com/ek-sarath/tdb-prasadam-frontend/pull/9)
+- [P4: Orders list](https://github.com/ek-sarath/tdb-prasadam-frontend/pull/8)
