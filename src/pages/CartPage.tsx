@@ -20,6 +20,10 @@ export function CartPage() {
   const { placeOrder, isPlacing, hasFailed } = usePlaceOrder(showConfirmation)
   const headingRef = usePageHeading('Your cart')
   const navigate = useNavigate()
+  const itemsPage = {
+    pathname: '/',
+    search: cart ? new URLSearchParams({ temple: cart.templeId }).toString() : '',
+  }
 
   function showConfirmation({ id, counterName, collectionDate, total }: Order) {
     const confirmation: Confirmation = {
@@ -52,6 +56,13 @@ export function CartPage() {
 
   return (
     <>
+      <Link
+        to={itemsPage}
+        className="inline-flex min-h-11 items-center gap-2 rounded-control text-lg font-semibold text-leaf underline underline-offset-4 hover:decoration-4"
+      >
+        <span aria-hidden="true">←</span>
+        Back to temples
+      </Link>
       <h1 ref={headingRef} tabIndex={-1} className="mb-4 text-4xl lg:text-5xl">
         Your cart
       </h1>
@@ -61,7 +72,7 @@ export function CartPage() {
             <div className="flex flex-wrap items-center justify-between gap-x-4 bg-turmeric px-5 pt-5 pb-2">
               <p className="text-lg font-semibold">{cart.templeName}</p>
               <Link
-                to={{ pathname: '/', search: new URLSearchParams({ temple: cart.templeId }).toString() }}
+                to={itemsPage}
                 className="inline-flex min-h-11 items-center rounded-control font-semibold underline underline-offset-4 hover:decoration-4"
               >
                 Add more items

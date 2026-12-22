@@ -6,6 +6,9 @@ import { SkipLink } from './SkipLink'
 
 const MAIN_ID = 'main-content'
 
+const navLinkClass =
+  'inline-flex min-h-11 items-center rounded-control px-3 text-lg font-semibold text-surface underline decoration-turmeric decoration-2 underline-offset-4 hover:text-turmeric aria-[current=page]:bg-turmeric aria-[current=page]:text-ink aria-[current=page]:no-underline'
+
 export function Layout() {
   const { cart } = useCart()
 
@@ -24,17 +27,14 @@ export function Layout() {
             </Link>
             <p className="text-lg text-surface">Order ahead, collect at the temple counter.</p>
           </div>
-          <nav aria-label="Main" className="mt-2 flex flex-wrap sm:mt-0 gap-x-6">
-            <Link
-              to="/cart"
-              className="inline-flex min-h-11 items-center rounded-control text-lg font-semibold text-surface underline decoration-turmeric decoration-2 underline-offset-4 hover:text-turmeric"
-            >
+          <nav aria-label="Main" className="-mx-3 mt-2 flex flex-wrap gap-1 sm:mx-0 sm:mt-0 sm:justify-end">
+            <NavLink to="/" end className={navLinkClass}>
+              Temples & prasadam
+            </NavLink>
+            <NavLink to="/cart" className={navLinkClass}>
               Cart ({countItems(cart)})
-            </Link>
-            <NavLink
-              to="/orders"
-              className="inline-flex min-h-11 items-center rounded-control border-2 border-turmeric bg-leaf-dark px-4 font-semibold text-surface hover:bg-turmeric hover:text-ink aria-[current=page]:bg-turmeric aria-[current=page]:text-ink"
-            >
+            </NavLink>
+            <NavLink to="/orders" className={navLinkClass}>
               Counter staff: orders
             </NavLink>
           </nav>

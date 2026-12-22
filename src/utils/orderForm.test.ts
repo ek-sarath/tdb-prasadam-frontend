@@ -46,3 +46,13 @@ test('trims the name and rejects one made of spaces', () => {
 test('rejects a counter that is not in the list', () => {
   expect(validate({ counterId: 'unknown' }).success).toBe(false)
 })
+
+test('rejects a date with an extra digit in the year', () => {
+  expect(validate({ collectionDate: '20260-12-22' }).error?.issues[0].message).toBe(
+    'Enter a date with a four-digit year',
+  )
+})
+
+test('asks for a date when none is chosen', () => {
+  expect(validate({ collectionDate: '' }).error?.issues[0].message).toBe('Choose a collection date')
+})
