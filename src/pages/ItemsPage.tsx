@@ -81,7 +81,7 @@ export function ItemsPage() {
       </div>
       <section
         aria-labelledby="menu-heading"
-        className="overflow-hidden rounded-control border-2 border-leaf bg-surface"
+        className="overflow-hidden rounded-control border-2 border-leaf bg-surface lg:flex lg:max-h-menu lg:flex-col"
       >
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 bg-turmeric px-5 py-3">
           <h1 ref={headingRef} id="menu-heading" tabIndex={-1} className="text-2xl lg:text-3xl">
@@ -91,7 +91,9 @@ export function ItemsPage() {
             {itemsQuery.data && `${visibleItems.length} of ${activeItems.length} items`}
           </p>
         </div>
-        <div className="px-5 py-2">{renderMenu()}</div>
+        <div key={selectedTemple?.id} className="px-5 py-2 lg:flex lg:min-h-0 lg:flex-col">
+          {renderMenu()}
+        </div>
       </section>
     </div>
   )

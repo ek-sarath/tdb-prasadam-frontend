@@ -7,7 +7,7 @@ type ItemMenuProps = {
 
 export function ItemMenu({ items }: ItemMenuProps) {
   return (
-    <ul className="divide-y-2 divide-leaf-tint">
+    <ul aria-label="Prasadam items" className="menu-scroll divide-y-2 divide-leaf-tint">
       {items.map((item) => (
         <li key={item.id} className="flex items-baseline gap-3 py-3">
           <span className="text-xl font-semibold wrap-anywhere">{item.name}</span>
