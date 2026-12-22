@@ -103,6 +103,18 @@ test('keeps the cart and form after a failure, and a retry places one order', as
   expect(await countOrders()).toBe(ordersBefore + 1)
 })
 
+test('the failure message goes away when the details are edited', async () => {
+  const user = renderApp('/cart')
+  await fillForm(user)
+  networkConfig.failureRate = 1
+  await user.click(placeButton())
+  expect(await screen.findByRole('alert')).toHaveTextContent('We couldn’t place your order.')
+
+  await user.clear(screen.getByLabelText('Phone number'))
+
+  expect(screen.queryByText(/We couldn’t place your order/)).not.toBeInTheDocument()
+})
+
 test('still confirms the order after leaving the cart while it is being placed', async () => {
   const user = renderApp('/cart')
   await fillForm(user)

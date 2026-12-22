@@ -8,7 +8,7 @@ type OrderDetails = Omit<OrderRequest, 'requestId'>
 export function usePlaceOrder(onPlaced: (order: Order) => void) {
   const isInFlight = useRef(false)
   const lastRequest = useRef({ fingerprint: '', requestId: '' })
-  const { mutate, isPending, isError } = useMutation({
+  const { mutate, reset, isPending, isError } = useMutation({
     mutationFn: createOrder,
     onSuccess: onPlaced,
     onSettled: () => {
@@ -27,5 +27,5 @@ export function usePlaceOrder(onPlaced: (order: Order) => void) {
     mutate({ ...details, requestId: lastRequest.current.requestId })
   }
 
-  return { placeOrder, isPlacing: isPending, hasFailed: isError }
+  return { placeOrder, isPlacing: isPending, hasFailed: isError, dismissFailure: reset }
 }

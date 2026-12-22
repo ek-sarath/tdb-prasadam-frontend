@@ -17,9 +17,13 @@ function removeButtonId(itemId: string): string {
 export function CartPage() {
   const { cart, changeQuantity, removeFromCart, clearCart } = useCart()
   const countersQuery = useCounters(cart?.templeId)
-  const { placeOrder, isPlacing, hasFailed } = usePlaceOrder(showConfirmation)
+  const { placeOrder, isPlacing, hasFailed, dismissFailure } = usePlaceOrder(showConfirmation)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const navigate = useNavigate()
+  const itemsPage = {
+    pathname: '/',
+    search: cart ? new URLSearchParams({ temple: cart.templeId }).toString() : '',
+  }
 
   function showConfirmation({ id, counterName, collectionDate, total }: Order) {
     const confirmation: Confirmation = {
@@ -52,6 +56,13 @@ export function CartPage() {
 
   return (
     <>
+      <Link
+        to={itemsPage}
+        className="inline-flex min-h-11 items-center gap-2 rounded-control text-lg font-semibold text-leaf underline underline-offset-4 hover:decoration-4"
+      >
+        <span aria-hidden="true">←</span>
+        Back to temples
+      </Link>
       <h1 ref={headingRef} tabIndex={-1} className="mb-4 text-4xl lg:text-5xl">
         Your cart
       </h1>
@@ -61,7 +72,7 @@ export function CartPage() {
             <div className="flex flex-wrap items-center justify-between gap-x-4 bg-turmeric px-5 pt-5 pb-2">
               <p className="text-lg font-semibold">{cart.templeName}</p>
               <Link
-                to={{ pathname: '/', search: new URLSearchParams({ temple: cart.templeId }).toString() }}
+                to={itemsPage}
                 className="inline-flex min-h-11 items-center rounded-control font-semibold underline underline-offset-4 hover:decoration-4"
               >
                 Add more items
@@ -82,7 +93,10 @@ export function CartPage() {
               </strong>
             </p>
           </section>
-          <div className="rounded-control border-2 border-leaf bg-surface p-5 lg:p-8">
+          <div
+            onChange={dismissFailure}
+            className="rounded-control border-2 border-leaf bg-surface p-5 lg:p-8"
+          >
             <OrderForm
               counters={countersQuery.data ?? []}
               isLoadingCounters={countersQuery.isFetching}
