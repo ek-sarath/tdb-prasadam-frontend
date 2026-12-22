@@ -9,10 +9,13 @@ import type {
   Temple,
 } from '../types'
 import { calculateTotal } from '../utils/money'
+import { MAX_QUANTITY, MIN_QUANTITY } from '../utils/cart'
+import { buildOrderFormSchema } from '../utils/orderForm'
 import { simulateNetwork } from './network'
 import { buildOrders, counters, items, temples } from './seed'
 
 const orders: Order[] = buildOrders(new Date())
+const ordersByRequest = new Map<string, Order>()
 
 export function getTemples(): Promise<Temple[]> {
   return simulateNetwork(() => temples)
@@ -29,7 +32,9 @@ export function getCounters(templeId: string): Promise<Counter[]> {
 function buildOrderLine(templeId: string, itemId: string, quantity: number): OrderLine {
   const item = items.find((candidate) => candidate.id === itemId && candidate.templeId === templeId)
   if (!item?.isActive) throw new Error('An item in this order is not available')
-  if (!Number.isInteger(quantity) || quantity < 1) throw new Error('Quantity must be 1 or more')
+  if (!Number.isInteger(quantity) || quantity < MIN_QUANTITY || quantity > MAX_QUANTITY) {
+    throw new Error(`Quantity must be from ${MIN_QUANTITY} to ${MAX_QUANTITY}`)
+  }
   return { itemId, name: item.name, price: item.price, quantity }
 }
 
@@ -39,8 +44,13 @@ function nextOrderId(): string {
 }
 
 function addOrder(request: OrderRequest): Order {
-  const { templeId, counterId, devoteeName, phone, collectionDate } = request
-  const counter = counters.find(({ id, templeId: owner }) => id === counterId && owner === templeId)
+  const { requestId, templeId } = request
+  const existingOrder = ordersByRequest.get(requestId)
+  if (existingOrder) return existingOrder
+
+  const templeCounters = counters.filter((counter) => counter.templeId === templeId)
+  const details = buildOrderFormSchema(templeCounters).parse(request)
+  const counter = templeCounters.find(({ id }) => id === details.counterId)
   if (!counter) throw new Error('This counter does not belong to the temple')
   if (request.lines.length === 0) throw new Error('An order needs at least one item')
 
@@ -48,16 +58,14 @@ function addOrder(request: OrderRequest): Order {
   const order: Order = {
     id: nextOrderId(),
     templeId,
-    counterId,
+    ...details,
     counterName: counter.name,
-    devoteeName,
-    phone,
-    collectionDate,
     lines,
     total: calculateTotal(lines),
     status: 'Pending',
   }
   orders.push(order)
+  ordersByRequest.set(requestId, order)
   return order
 }
 
