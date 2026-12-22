@@ -17,7 +17,7 @@ function removeButtonId(itemId: string): string {
 export function CartPage() {
   const { cart, changeQuantity, removeFromCart, clearCart } = useCart()
   const countersQuery = useCounters(cart?.templeId)
-  const { placeOrder, isPlacing, hasFailed, dismissFailure } = usePlaceOrder(showConfirmation)
+  const { placeOrder, isPlacing, hasFailed, dismissFailure } = usePlaceOrder()
   const headingRef = useRef<HTMLHeadingElement>(null)
   const navigate = useNavigate()
   const itemsPage = {
@@ -40,7 +40,9 @@ export function CartPage() {
   function submitOrder(values: OrderFormValues) {
     if (!cart) return
     const lines = cart.lines.map(({ itemId, quantity }) => ({ itemId, quantity }))
-    placeOrder({ ...values, templeId: cart.templeId, lines }, cart.templeName)
+    placeOrder({ ...values, templeId: cart.templeId, lines }, (order) =>
+      showConfirmation(order, cart.templeName),
+    )
   }
 
   function removeLine(itemId: string) {

@@ -40,6 +40,11 @@ function loseNextReply() {
   })
 }
 
+async function leaveAndReopenCart(user: UserEvent) {
+  await user.click(screen.getByRole('link', { name: 'Back to temples' }))
+  await user.click(screen.getByRole('link', { name: 'Cart (3)' }))
+}
+
 async function fillForm(user: UserEvent) {
   await screen.findByRole('option', { name: 'Pampa Counter' })
   await user.type(screen.getByLabelText("Devotee's name"), 'Lakshmi Nair')
@@ -187,4 +192,56 @@ test('a retry after a lost reply does not create a second order', async () => {
 
   await screen.findByRole('heading', { name: 'Order placed' })
   expect(await countOrders()).toBe(ordersBefore + 1)
+})
+
+test('leaving the cart after a lost reply and ordering the same again creates one order', async () => {
+  const ordersBefore = await countOrders()
+  const user = renderApp('/cart')
+  await fillForm(user)
+  loseNextReply()
+  await user.click(placeButton())
+  await screen.findByText(/We couldn’t place your order/)
+
+  await leaveAndReopenCart(user)
+  await fillForm(user)
+  await user.click(placeButton())
+
+  await screen.findByRole('heading', { name: 'Order placed' })
+  expect(await countOrders()).toBe(ordersBefore + 1)
+})
+
+test('the cart is still locked after leaving and returning while the order is being placed', async () => {
+  const user = renderApp('/cart')
+  await fillForm(user)
+  slowDownNetwork()
+  await user.click(placeButton())
+  await screen.findByRole('button', { name: 'Placing order…' })
+
+  await leaveAndReopenCart(user)
+
+  expect(screen.getByRole('button', { name: 'Placing order…' })).toHaveAttribute(
+    'aria-disabled',
+    'true',
+  )
+  expect(screen.getByRole('button', { name: 'Remove Aravana' })).toBeDisabled()
+  await findSlowConfirmation()
+})
+
+test('ordering the same items again after a success creates a new order', async () => {
+  const ordersBefore = await countOrders()
+  const user = renderApp('/cart')
+  await fillForm(user)
+  await user.click(placeButton())
+  await screen.findByRole('heading', { name: 'Order placed' })
+
+  act(() => {
+    saveCart(cart)
+    window.dispatchEvent(new StorageEvent('storage', { key: CART_STORAGE_KEY }))
+  })
+  await user.click(screen.getByRole('link', { name: 'Cart (3)' }))
+  await fillForm(user)
+  await user.click(placeButton())
+
+  await screen.findByRole('heading', { name: 'Order placed' })
+  expect(await countOrders()).toBe(ordersBefore + 2)
 })
