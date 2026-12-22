@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { BrowserRouter } from 'react-router'
 import { expect, test } from 'vitest'
@@ -129,5 +129,40 @@ test('says when nothing matches and can show all orders again', async () => {
 
   expect(await findOrderRows()).toHaveLength(10)
   expect(dateField()).toHaveValue('')
+  expect(window.location.search).toBe('')
+})
+
+const phoneField = () => screen.getByRole('searchbox', { name: 'Phone number' })
+
+test('searches by phone number, however it is typed', async () => {
+  const { user } = openOrders('?page=2')
+  await findOrderRows()
+
+  await user.type(phoneField(), '+91 90076 54321')
+
+  expect(await screen.findByText('1 order')).toBeInTheDocument()
+  expect(orderNames()).toEqual(['Order TDB-1002'])
+  expect(window.location.search).toBe('?phone=9007654321')
+})
+
+test('keeps a status chosen while a phone search is still being typed', async () => {
+  const { user } = openOrders()
+  await findOrderRows()
+
+  await user.type(phoneField(), '9007')
+  await user.selectOptions(statusField(), 'Collected')
+
+  await waitFor(() => expect(window.location.search).toBe('?status=Collected&phone=9007'))
+})
+
+test('clears every filter at once', async () => {
+  const { user } = openOrders('?status=Pending&phone=90')
+  await findOrderRows()
+
+  await user.click(screen.getByRole('button', { name: 'Clear filters' }))
+
+  expect(await screen.findByText('50 orders')).toBeInTheDocument()
+  expect(phoneField()).toHaveValue('')
+  expect(statusField()).toHaveValue('')
   expect(window.location.search).toBe('')
 })

@@ -1,7 +1,9 @@
 import { useId } from 'react'
+import { usePhoneSearch } from '../hooks/usePhoneSearch'
 import { ORDER_STATUSES } from '../types'
 import type { OrderFilters } from '../utils/orderFilters'
 import { Button } from './Button'
+import { SearchField } from './SearchField'
 
 type OrderFilterPanelProps = {
   filters: OrderFilters
@@ -16,14 +18,28 @@ const CONTROL_STYLE =
 export function OrderFilterPanel({ filters, onChange, onClear }: OrderFilterPanelProps) {
   const dateId = useId()
   const statusId = useId()
-  const hasFilters = Object.values(filters).some(Boolean)
+  const phoneSearch = usePhoneSearch(filters.phone ?? '', (phone) =>
+    onChange({ ...filters, phone: phone || undefined }),
+  )
+  const hasFilters = phoneSearch.text !== '' || Object.values(filters).some(Boolean)
+
+  function clearFilters() {
+    phoneSearch.setText('')
+    onClear()
+  }
 
   return (
     <div
       role="search"
       aria-label="Orders"
-      className="mb-8 grid items-end gap-4 rounded-control border-b-8 border-turmeric bg-leaf p-5 text-surface sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto]"
+      className="mb-8 grid items-end gap-4 rounded-control border-b-8 border-turmeric bg-leaf p-5 text-surface sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_auto]"
     >
+      <SearchField
+        label="Phone number"
+        inputMode="tel"
+        value={phoneSearch.text}
+        onChange={phoneSearch.setText}
+      />
       <div>
         <label htmlFor={dateId} className={LABEL_STYLE}>
           Collection date
@@ -62,7 +78,7 @@ export function OrderFilterPanel({ filters, onChange, onClear }: OrderFilterPane
       <Button
         className="min-h-12 disabled:cursor-not-allowed disabled:bg-leaf-dark disabled:text-leaf-tint enabled:hover:bg-surface enabled:hover:text-ink sm:justify-self-start"
         disabled={!hasFilters}
-        onClick={onClear}
+        onClick={clearFilters}
       >
         Clear filters
       </Button>
