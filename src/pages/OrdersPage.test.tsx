@@ -55,6 +55,20 @@ test('moves between pages and moves focus to the heading', async () => {
   expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
 })
 
+test('paging waits for the new list after a filter changes', async () => {
+  const { user } = openOrders('?page=3')
+  await screen.findByText('Page 3 of 5')
+
+  Object.assign(networkConfig, { minDelayMs: 300, maxDelayMs: 300 })
+  await user.selectOptions(statusField(), 'Pending')
+  expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled()
+  await user.click(screen.getByRole('button', { name: 'Next' }))
+
+  expect(await screen.findByText('Page 1 of 3')).toBeInTheDocument()
+  expect(window.location.search).toBe('?status=Pending')
+  expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled()
+})
+
 test('shows the last page when the address asks for a page past the end', async () => {
   openOrders('?page=99')
 

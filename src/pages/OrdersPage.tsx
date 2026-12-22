@@ -89,6 +89,7 @@ export function OrdersPage() {
         <Pagination
           page={orderPage.page}
           pageCount={orderPage.pageCount}
+          isLoading={ordersQuery.isPlaceholderData}
           onPageChange={changePage}
         />
       </>
