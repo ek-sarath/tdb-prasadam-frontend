@@ -26,7 +26,15 @@
   --radius-control: 0.5rem;
 }
 
+@utility token-edge {
+  mask: radial-gradient(circle 0.5rem at 50% 0, transparent 96%, #000) 50% 0 / 1.5rem 100% repeat-x;
+}
+
 @layer base {
+  html {
+    scroll-padding-bottom: 7rem;
+  }
+
   body {
     min-width: 20rem;
     background-color: var(--color-page);
