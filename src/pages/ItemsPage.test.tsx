@@ -1,7 +1,10 @@
+import { onlineManager } from '@tanstack/react-query'
 import { screen } from '@testing-library/react'
-import { expect, test } from 'vitest'
+import { afterEach, expect, test } from 'vitest'
 import { networkConfig } from '../api/network'
 import { renderApp } from '../test/renderApp'
+
+afterEach(() => onlineManager.setOnline(true))
 
 const searchField = () => screen.getByRole('searchbox', { name: 'Search prasadam' })
 
@@ -96,4 +99,23 @@ test('recovers when only the items fail to load', async () => {
   networkConfig.failureRate = 0
   await user.click(screen.getByRole('button', { name: 'Try again' }))
   expect(await screen.findByText('Palpayasam')).toBeInTheDocument()
+})
+
+test('loads the items of another temple while the browser is offline', async () => {
+  const user = renderApp()
+  await screen.findByText('Aravana')
+
+  onlineManager.setOnline(false)
+  await user.click(screen.getByRole('radio', { name: /Ambalapuzha/ }))
+
+  expect(await screen.findByText('Palpayasam')).toBeInTheDocument()
+})
+
+test('shows an error with Try again when opened offline and the call fails', async () => {
+  onlineManager.setOnline(false)
+  networkConfig.failureRate = 1
+  renderApp()
+
+  expect(await screen.findByRole('alert')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()
 })
