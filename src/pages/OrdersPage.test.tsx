@@ -216,6 +216,21 @@ test('a failed cancel keeps the dialog open and can be tried again', async () =>
   expect(await within(rowNamed(orderName)).findByText('Cancelled')).toBeInTheDocument()
 })
 
+test('a failed cancel is still reported after the browser closes the dialog', async () => {
+  const { user } = openOrders('?status=Pending')
+  const { orderName, dialog } = await openCancelDialog(user)
+
+  Object.assign(networkConfig, { failureRate: 1, minDelayMs: 300, maxDelayMs: 300 })
+  await user.click(within(dialog).getByRole('button', { name: 'Cancel order' }))
+  dialog.removeAttribute('open')
+  fireEvent(dialog, new Event('close'))
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+  const failure = `We could not cancel ${orderName.replace('Order', 'order')}. Please try again.`
+  expect(await screen.findByRole('alert')).toHaveTextContent(failure)
+  expect(within(rowNamed(orderName)).getByText('Pending')).toBeInTheDocument()
+})
+
 test('a cancelled order shows as cancelled in place, even under the Pending filter', async () => {
   const { user } = openOrders('?status=Pending')
   const { orderName, dialog } = await openCancelDialog(user)
