@@ -1,10 +1,11 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { BrowserRouter } from 'react-router'
 import { expect, test } from 'vitest'
 import { networkConfig } from '../api/network'
 import { App } from '../App'
 import { AppProviders } from '../AppProviders'
+import { toLocalIsoDate } from '../utils/date'
 
 function loadApp() {
   return render(
@@ -70,4 +71,63 @@ test('shows an error when orders fail to load, and trying again works', async ()
 
   expect(await findOrderRows()).toHaveLength(10)
   expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+})
+
+const statusField = () => screen.getByRole('combobox', { name: 'Status' })
+const dateField = () => screen.getByLabelText('Collection date')
+const today = toLocalIsoDate(new Date())
+
+test('filtering by status shows only matching orders and goes back to page 1', async () => {
+  const { user } = openOrders('?page=3')
+  await screen.findByText('Page 3 of 5')
+
+  await user.selectOptions(statusField(), 'Cancelled')
+
+  expect(await screen.findByText('Page 1 of 1')).toBeInTheDocument()
+  const rows = await findOrderRows()
+  expect(rows).toHaveLength(7)
+  for (const row of rows) {
+    expect(within(row).getByText('Cancelled')).toBeInTheDocument()
+  }
+  expect(window.location.search).toBe('?status=Cancelled')
+})
+
+test('refreshing keeps the filters and the current page', async () => {
+  const { user, unmount } = openOrders()
+  await findOrderRows()
+  await user.selectOptions(statusField(), 'Pending')
+  await screen.findByText('Page 1 of 3')
+  await user.click(screen.getByRole('button', { name: 'Next' }))
+  await screen.findByText('Page 2 of 3')
+  const namesBeforeRefresh = orderNames()
+
+  unmount()
+  loadApp()
+
+  expect(await screen.findByText('Page 2 of 3')).toBeInTheDocument()
+  expect(statusField()).toHaveValue('Pending')
+  expect(orderNames()).toEqual(namesBeforeRefresh)
+})
+
+test('filters by collection date', async () => {
+  openOrders()
+  await findOrderRows()
+
+  fireEvent.change(dateField(), { target: { value: today } })
+
+  expect(await screen.findByText('Page 1 of 1')).toBeInTheDocument()
+  for (const row of await findOrderRows()) {
+    expect(within(row).getByRole('time')).toHaveAttribute('datetime', today)
+  }
+})
+
+test('says when nothing matches and can show all orders again', async () => {
+  const { user } = openOrders('?date=2020-01-01')
+  expect(await screen.findByText('No orders match these filters.')).toBeInTheDocument()
+
+  await user.click(screen.getByRole('button', { name: 'Show all orders' }))
+
+  expect(await findOrderRows()).toHaveLength(10)
+  expect(dateField()).toHaveValue('')
+  expect(window.location.search).toBe('')
 })
