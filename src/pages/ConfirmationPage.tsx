@@ -1,21 +1,20 @@
-import { useEffect, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { Button } from '../components/Button'
 import { EmptyState } from '../components/EmptyState'
 import { OrderToken } from '../components/OrderToken'
+import { usePageHeading } from '../hooks/usePageHeading'
 import { readConfirmation } from '../utils/confirmation'
 
 export function ConfirmationPage() {
   const confirmation = readConfirmation(useLocation().state)
   const navigate = useNavigate()
-  const headingRef = useRef<HTMLHeadingElement>(null)
-
-  useEffect(() => headingRef.current?.focus(), [])
+  const title = confirmation ? 'Order placed' : 'No order to show'
+  const headingRef = usePageHeading(title)
 
   return (
     <>
       <h1 ref={headingRef} tabIndex={-1} className="mb-4 text-4xl lg:text-5xl">
-        {confirmation ? 'Order placed' : 'No order to show'}
+        {title}
       </h1>
       {confirmation ? (
         <>

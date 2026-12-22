@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { EmptyState } from '../components/EmptyState'
 import { ErrorState } from '../components/ErrorState'
@@ -9,6 +9,7 @@ import { Pagination } from '../components/Pagination'
 import { useCancelOrder } from '../hooks/useCancelOrder'
 import { useOrderFilters } from '../hooks/useOrderFilters'
 import { useOrders } from '../hooks/useOrders'
+import { usePageHeading } from '../hooks/usePageHeading'
 import type { Order } from '../types'
 import type { OrderFilters } from '../utils/orderFilters'
 import { formatRupees } from '../utils/money'
@@ -20,7 +21,7 @@ function formatOrderCount(count: number): string {
 }
 
 export function OrdersPage() {
-  const headingRef = useRef<HTMLHeadingElement>(null)
+  const headingRef = usePageHeading('Orders')
   const { filters, page, setFilters, setPage } = useOrderFilters()
   const ordersQuery = useOrders({ ...filters, page, pageSize: PAGE_SIZE })
   const cancellation = useCancelOrder()

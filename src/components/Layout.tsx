@@ -2,12 +2,16 @@ import { Link, NavLink, Outlet } from 'react-router'
 import { useCart } from '../hooks/useCart'
 import { countItems } from '../utils/cart'
 import { LeafPattern } from './LeafPattern'
+import { SkipLink } from './SkipLink'
+
+const MAIN_ID = 'main-content'
 
 export function Layout() {
   const { cart } = useCart()
 
   return (
     <>
+      <SkipLink targetId={MAIN_ID} />
       <header className="relative overflow-hidden border-b-8 border-turmeric bg-leaf">
         <LeafPattern />
         <div className="relative mx-auto max-w-6xl px-4 py-5 sm:flex sm:items-end sm:justify-between lg:py-8">
@@ -36,7 +40,7 @@ export function Layout() {
           </nav>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-6 lg:py-10">
+      <main id={MAIN_ID} tabIndex={-1} className="mx-auto max-w-6xl px-4 py-6 lg:py-10">
         <Outlet />
       </main>
     </>
