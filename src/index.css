@@ -1,0 +1,60 @@
+@import 'tailwindcss';
+@import '@fontsource/baloo-2/600.css';
+@import '@fontsource/baloo-2/700.css';
+@import '@fontsource/mukta/400.css';
+@import '@fontsource/mukta/600.css';
+
+@theme {
+  --color-page: #eaf3dc;
+  --color-surface: #f8fbf1;
+  --color-ink: #12291c;
+  --color-ink-soft: #40584a;
+  --color-leaf: #14532d;
+  --color-leaf-dark: #0d3b20;
+  --color-leaf-tint: #d3e6bb;
+  --color-turmeric: #f5b700;
+  --color-turmeric-tint: #fdeeb5;
+  --color-edge: #5f7f63;
+  --color-success: #17653a;
+  --color-success-tint: #cdeccf;
+  --color-danger: #a3231a;
+  --color-danger-tint: #fbded8;
+
+  --font-display: 'Baloo 2', sans-serif;
+  --font-body: 'Mukta', sans-serif;
+
+  --radius-control: 0.5rem;
+}
+
+@layer base {
+  body {
+    min-width: 20rem;
+    background-color: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: 1rem;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--color-turmeric);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
