@@ -1,10 +1,13 @@
 import { Route, Routes } from 'react-router'
-import { HomePage } from './pages/HomePage'
+import { Layout } from './components/Layout'
+import { ItemsPage } from './pages/ItemsPage'
 
 export function App() {
   return (
     <Routes>
-      <Route path="/" element={<HomePage />} />
+      <Route element={<Layout />}>
+        <Route path="/" element={<ItemsPage />} />
+      </Route>
     </Routes>
   )
 }
