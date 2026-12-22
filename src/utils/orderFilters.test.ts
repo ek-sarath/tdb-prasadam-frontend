@@ -7,6 +7,7 @@ test.each([
   ['919000000000', '9000000000'],
   ['09000000000', '9000000000'],
   ['9123', '9123'],
+  ['024', '024'],
   ['abc', ''],
 ])('cleans phone search "%s" to "%s"', (text, expected) => {
   expect(cleanPhoneSearch(text)).toBe(expected)

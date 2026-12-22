@@ -6,7 +6,7 @@ export type OrderFilters = Omit<OrderQuery, 'page' | 'pageSize'>
 export function cleanPhoneSearch(text: string): string {
   return text
     .replace(/[^\d+]/g, '')
-    .replace(/^(\+91|0|91(?=\d{10}$))/, '')
+    .replace(/^(\+91|(0|91)(?=\d{10}$))/, '')
     .replaceAll('+', '')
 }
 
