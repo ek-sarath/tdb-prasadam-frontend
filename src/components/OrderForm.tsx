@@ -73,6 +73,7 @@ export function OrderForm({
           <input
             type="date"
             min={toLocalIsoDate(new Date())}
+            max="9999-12-31"
             {...attributes}
             {...register('collectionDate')}
           />

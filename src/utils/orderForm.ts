@@ -26,6 +26,10 @@ export function buildOrderFormSchema(counters: Counter[]) {
     collectionDate: z
       .string()
       .min(1, 'Choose a collection date')
-      .refine((date) => !date || date >= toLocalIsoDate(new Date()), 'Choose today or a later date'),
+      .pipe(
+        z.iso
+          .date('Enter a date with a four-digit year')
+          .refine((date) => date >= toLocalIsoDate(new Date()), 'Choose today or a later date'),
+      ),
   })
 }
