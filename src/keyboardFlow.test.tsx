@@ -10,6 +10,7 @@ async function tabTo(user: UserEvent, target: HTMLElement) {
   for (let presses = 0; presses < MAX_TAB_PRESSES; presses++) {
     if (document.activeElement === target) return
     await user.tab()
+    expect(document.body).not.toHaveFocus()
   }
   expect(target).toHaveFocus()
 }
