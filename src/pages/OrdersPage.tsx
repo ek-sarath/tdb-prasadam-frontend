@@ -90,6 +90,7 @@ export function OrdersPage() {
         <Pagination
           page={orderPage.page}
           pageCount={orderPage.pageCount}
+          isLoading={ordersQuery.isPlaceholderData}
           onPageChange={changePage}
         />
       </>
@@ -110,6 +111,11 @@ export function OrdersPage() {
       <p role="status" className="font-semibold text-success">
         {cancellation.data && `Order ${cancellation.data.id} is cancelled.`}
       </p>
+      {cancellation.isError && !orderToCancel && (
+        <p role="alert" className="mb-4 rounded-control bg-danger-tint p-3 font-semibold text-danger">
+          We could not cancel order {cancellation.variables}. Please try again.
+        </p>
+      )}
       {renderOrders()}
       {orderToCancel && (
         <ConfirmDialog
