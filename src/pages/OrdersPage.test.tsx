@@ -1,10 +1,11 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { BrowserRouter } from 'react-router'
 import { expect, test } from 'vitest'
 import { networkConfig } from '../api/network'
 import { App } from '../App'
 import { AppProviders } from '../AppProviders'
+import '../test/dialogSupport'
 import { toLocalIsoDate } from '../utils/date'
 
 function loadApp() {
@@ -165,4 +166,58 @@ test('clears every filter at once', async () => {
   expect(phoneField()).toHaveValue('')
   expect(statusField()).toHaveValue('')
   expect(window.location.search).toBe('')
+})
+
+async function openCancelDialog(user: UserEvent) {
+  const [firstRow] = await findOrderRows()
+  const orderName = firstRow.getAttribute('aria-label') ?? ''
+  await user.click(within(firstRow).getByRole('button', { name: /^Cancel order/ }))
+  const dialog = screen.getByRole('dialog')
+  return { orderName, dialog }
+}
+
+const rowNamed = (name: string) => screen.getByRole('listitem', { name })
+
+test('keeping the order changes nothing', async () => {
+  const { user } = openOrders('?status=Pending')
+  const { orderName, dialog } = await openCancelDialog(user)
+
+  await user.click(within(dialog).getByRole('button', { name: 'Keep order' }))
+
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(within(rowNamed(orderName)).getByText('Pending')).toBeInTheDocument()
+})
+
+test('a failed cancel keeps the dialog open and can be tried again', async () => {
+  const { user } = openOrders('?status=Pending')
+  const { orderName, dialog } = await openCancelDialog(user)
+
+  networkConfig.failureRate = 1
+  await user.click(within(dialog).getByRole('button', { name: 'Cancel order' }))
+  expect(await within(dialog).findByRole('alert')).toHaveTextContent('Please try again')
+  expect(within(rowNamed(orderName)).getByText('Pending')).toBeInTheDocument()
+
+  networkConfig.failureRate = 0
+  await user.click(within(dialog).getByRole('button', { name: 'Cancel order' }))
+  expect(await within(rowNamed(orderName)).findByText('Cancelled')).toBeInTheDocument()
+})
+
+test('a cancelled order shows as cancelled in place, even under the Pending filter', async () => {
+  const { user } = openOrders('?status=Pending')
+  const { orderName, dialog } = await openCancelDialog(user)
+
+  await user.click(within(dialog).getByRole('button', { name: 'Cancel order' }))
+
+  expect(await within(rowNamed(orderName)).findByText('Cancelled')).toBeInTheDocument()
+  expect(screen.getByText(`${orderName} is cancelled.`)).toBeInTheDocument()
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(rowNamed(orderName)).toHaveFocus()
+  expect(within(rowNamed(orderName)).queryByRole('button')).not.toBeInTheDocument()
+})
+
+test('only pending orders can be cancelled', async () => {
+  openOrders('?status=Collected')
+  await findOrderRows()
+
+  expect(screen.queryByRole('button', { name: /^Cancel order/ })).not.toBeInTheDocument()
 })

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import type { Order } from '../types'
 import { formatRupees } from '../utils/money'
 import { DateStub } from './DateStub'
@@ -5,11 +6,21 @@ import { StatusBadge } from './StatusBadge'
 
 type OrderRowProps = {
   order: Order
+  shouldFocus: boolean
+  onCancel: (order: Order) => void
 }
 
-export function OrderRow({ order }: OrderRowProps) {
+export function OrderRow({ order, shouldFocus, onCancel }: OrderRowProps) {
+  const rowRef = useRef<HTMLLIElement>(null)
+
+  useEffect(() => {
+    if (shouldFocus) rowRef.current?.focus()
+  }, [shouldFocus])
+
   return (
     <li
+      ref={rowRef}
+      tabIndex={-1}
       aria-label={`Order ${order.id}`}
       className="grid overflow-hidden rounded-control bg-surface md:grid-cols-[7rem_1fr]"
     >
@@ -35,6 +46,15 @@ export function OrderRow({ order }: OrderRowProps) {
         </p>
         <div className="flex flex-wrap items-center gap-3 lg:flex-col lg:items-end">
           <StatusBadge status={order.status} />
+          {order.status === 'Pending' && (
+            <button
+              type="button"
+              onClick={() => onCancel(order)}
+              className="min-h-11 cursor-pointer rounded-control border-2 border-danger px-4 font-semibold text-danger hover:bg-danger hover:text-surface"
+            >
+              Cancel order<span className="sr-only"> {order.id}</span>
+            </button>
+          )}
         </div>
       </div>
     </li>
