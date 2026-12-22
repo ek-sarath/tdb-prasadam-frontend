@@ -6,7 +6,7 @@ Built with React, TypeScript (strict mode), Vite and Tailwind CSS. There is no b
 
 ## Run the app
 
-Requires Node.js 22.12 or later.
+Requires Node.js 22.22.0 or later.
 
 ```bash
 npm install
