@@ -1,6 +1,6 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import type { UserEvent } from '@testing-library/user-event'
-import { beforeEach, expect, test } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { networkConfig } from '../api/network'
 import { getOrders } from '../api/prasadamApi'
 import { renderApp } from '../test/renderApp'
@@ -19,6 +19,7 @@ const cart: Cart = {
 const today = toLocalIsoDate(new Date())
 
 beforeEach(() => saveCart(cart))
+afterEach(() => vi.restoreAllMocks())
 
 const placeButton = () => screen.getByRole('button', { name: 'Place order' })
 const countOrders = async () => (await getOrders({ page: 1, pageSize: 1 })).totalCount
@@ -151,4 +152,16 @@ test('opening the confirmation without an order offers the items', async () => {
   await user.click(screen.getByRole('button', { name: 'Choose prasadam' }))
 
   expect(await screen.findByRole('button', { name: 'One more Aravana' })).toBeInTheDocument()
+})
+
+test('places the order where randomUUID is missing, such as on plain HTTP', async () => {
+  vi.spyOn(crypto, 'randomUUID').mockImplementation(() => {
+    throw new TypeError('crypto.randomUUID is not a function')
+  })
+  const user = renderApp('/cart')
+  await fillForm(user)
+
+  await user.click(placeButton())
+
+  expect(await screen.findByRole('heading', { name: 'Order placed' })).toBeInTheDocument()
 })
