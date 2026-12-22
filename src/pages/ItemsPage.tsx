@@ -1,21 +1,28 @@
 import { useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
+import { CartSummary } from '../components/CartSummary'
+import { ConfirmDialog } from '../components/ConfirmDialog'
 import { EmptyState } from '../components/EmptyState'
 import { ErrorState } from '../components/ErrorState'
 import { ItemMenu } from '../components/ItemMenu'
 import { LoadingState } from '../components/LoadingState'
 import { SearchField } from '../components/SearchField'
 import { TemplePicker } from '../components/TemplePicker'
+import { useCart } from '../hooks/useCart'
 import { useItems } from '../hooks/useItems'
 import { useTemples } from '../hooks/useTemples'
+import type { PrasadamItem } from '../types'
+import { belongsToAnotherTemple, getQuantity } from '../utils/cart'
 import { matchesSearch } from '../utils/search'
 
 export function ItemsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [searchText, setSearchText] = useState('')
+  const [replacementItem, setReplacementItem] = useState<PrasadamItem | null>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const searchRef = useRef<HTMLInputElement>(null)
 
+  const { cart, addToCart, changeQuantity } = useCart()
   const templesQuery = useTemples()
   const temples = templesQuery.data ?? []
   const selectedTemple =
@@ -34,6 +41,17 @@ export function ItemsPage() {
   function retry() {
     headingRef.current?.focus()
     void failedQuery?.refetch()
+  }
+
+  function addSelectedItem(item: PrasadamItem) {
+    if (!selectedTemple) return
+    if (belongsToAnotherTemple(cart, selectedTemple.id)) setReplacementItem(item)
+    else addToCart(selectedTemple, item)
+  }
+
+  function replaceCart() {
+    if (selectedTemple && replacementItem) addToCart(selectedTemple, replacementItem)
+    setReplacementItem(null)
   }
 
   function clearSearch() {
@@ -57,11 +75,18 @@ export function ItemsPage() {
         />
       )
     }
-    return <ItemMenu items={visibleItems} />
+    return (
+      <ItemMenu
+        items={visibleItems}
+        quantityOf={(itemId) => getQuantity(cart, itemId)}
+        onAdd={addSelectedItem}
+        onQuantityChange={changeQuantity}
+      />
+    )
   }
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[20rem_1fr] lg:gap-10">
+    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[17rem_1fr_16rem] lg:items-start lg:gap-8">
       <div className="space-y-6">
         {temples.length > 0 && (
           <>
@@ -95,6 +120,19 @@ export function ItemsPage() {
           {renderMenu()}
         </div>
       </section>
+      <CartSummary cart={cart} />
+      {cart && replacementItem && (
+        <ConfirmDialog
+          title="Replace your cart?"
+          confirmLabel="Replace cart"
+          cancelLabel="Keep my cart"
+          onConfirm={replaceCart}
+          onCancel={() => setReplacementItem(null)}
+        >
+          An order is collected at one temple. Adding {replacementItem.name} removes the items you
+          chose from {cart.templeName}.
+        </ConfirmDialog>
+      )}
     </div>
   )
 }
