@@ -25,10 +25,10 @@ export function CartPage() {
     search: cart ? new URLSearchParams({ temple: cart.templeId }).toString() : '',
   }
 
-  function showConfirmation({ id, counterName, collectionDate, total }: Order) {
+  function showConfirmation({ id, counterName, collectionDate, total }: Order, templeName: string) {
     const confirmation: Confirmation = {
       orderId: id,
-      templeName: cart?.templeName ?? '',
+      templeName,
       counterName,
       collectionDate,
       total,
@@ -40,7 +40,7 @@ export function CartPage() {
   function submitOrder(values: OrderFormValues) {
     if (!cart) return
     const lines = cart.lines.map(({ itemId, quantity }) => ({ itemId, quantity }))
-    placeOrder({ ...values, templeId: cart.templeId, lines })
+    placeOrder({ ...values, templeId: cart.templeId, lines }, cart.templeName)
   }
 
   function removeLine(itemId: string) {
