@@ -61,7 +61,10 @@ export function CartPage() {
               </strong>
             </p>
           </section>
-          <div className="rounded-control border-2 border-leaf bg-surface p-5 lg:p-8">
+          <div
+            onChange={() => setHasValidDetails(false)}
+            className="rounded-control border-2 border-leaf bg-surface p-5 lg:p-8"
+          >
             <OrderForm
               counters={countersQuery.data ?? []}
               isLoadingCounters={countersQuery.isFetching}
