@@ -4,10 +4,11 @@ type SearchFieldProps = {
   label: string
   value: string
   onChange: (value: string) => void
+  inputMode?: 'search' | 'tel'
   ref?: Ref<HTMLInputElement>
 }
 
-export function SearchField({ label, value, onChange, ref }: SearchFieldProps) {
+export function SearchField({ label, value, onChange, inputMode = 'search', ref }: SearchFieldProps) {
   const inputId = useId()
 
   return (
@@ -19,10 +20,11 @@ export function SearchField({ label, value, onChange, ref }: SearchFieldProps) {
         ref={ref}
         id={inputId}
         type="search"
+        inputMode={inputMode}
         autoComplete="off"
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="min-h-12 w-full rounded-control border-2 border-edge bg-surface px-4 text-lg"
+        className="min-h-12 w-full rounded-control border-2 border-edge bg-surface px-4 text-lg text-ink"
       />
     </div>
   )

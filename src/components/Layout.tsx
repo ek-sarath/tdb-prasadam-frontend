@@ -30,6 +30,9 @@ export function Layout() {
             <NavLink to="/cart" className={navLinkClass}>
               Cart ({countItems(cart)})
             </NavLink>
+            <NavLink to="/orders" className={navLinkClass}>
+              Counter staff: orders
+            </NavLink>
           </nav>
         </div>
       </header>
