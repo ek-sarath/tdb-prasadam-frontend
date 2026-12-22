@@ -18,7 +18,7 @@ export function ItemMenu({ items, quantityOf, onAdd, onQuantityChange }: ItemMen
   return (
     <ul className="divide-y-2 divide-leaf-tint">
       {items.map((item) => (
-        <li key={item.id} className="flex flex-wrap items-baseline justify-end gap-x-4 gap-y-1 py-3">
+        <li key={item.id} className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 py-3">
           <span className="flex w-full items-baseline gap-3 sm:w-auto sm:flex-1">
             <span className="text-xl font-semibold wrap-anywhere">{item.name}</span>
             <span aria-hidden="true" className="min-w-6 flex-1 border-b-4 border-dotted border-edge" />
