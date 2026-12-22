@@ -31,7 +31,6 @@ test('shows a message next to each invalid field and moves to the first', async 
   expect(counterField()).toHaveAccessibleDescription('Choose a collection counter')
   expect(dateField()).toHaveAccessibleDescription('Choose a collection date')
   expect(nameField()).toHaveFocus()
-  expect(screen.queryByText('Your details are complete.')).not.toBeInTheDocument()
 })
 
 test('rejects a past collection date and accepts today', async () => {
@@ -48,7 +47,7 @@ test('rejects a past collection date and accepts today', async () => {
   await user.clear(dateField())
   await user.type(dateField(), toLocalIsoDate(new Date()))
   await submit()
-  expect(await screen.findByText('Your details are complete.')).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: 'Order placed' })).toBeInTheDocument()
 })
 
 test('keeps typed values when the counters fail to load and are tried again', async () => {

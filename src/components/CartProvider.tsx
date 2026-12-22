@@ -26,6 +26,7 @@ export function CartProvider({ children }: CartProviderProps) {
     changeQuantity: (itemId, quantity) =>
       setCart((current) => current && setQuantity(current, itemId, quantity)),
     removeFromCart: (itemId) => setCart((current) => current && removeItem(current, itemId)),
+    clearCart: () => setCart(null),
   }
 
   return <CartContext value={value}>{children}</CartContext>

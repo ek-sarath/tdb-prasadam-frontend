@@ -6,6 +6,7 @@ export type CartContextValue = {
   addToCart: (temple: Temple, item: PrasadamItem) => void
   changeQuantity: (itemId: string, quantity: number) => void
   removeFromCart: (itemId: string) => void
+  clearCart: () => void
 }
 
 export const CartContext = createContext<CartContextValue | null>(null)

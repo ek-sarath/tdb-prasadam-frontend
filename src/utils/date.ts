@@ -1,3 +1,9 @@
+const longDateFormatter = new Intl.DateTimeFormat('en-IN', { dateStyle: 'full' })
+
+export function formatLongDate(isoDate: string): string {
+  return longDateFormatter.format(new Date(`${isoDate}T00:00:00`))
+}
+
 export function toLocalIsoDate(date: Date): string {
   const year = String(date.getFullYear()).padStart(4, '0')
   const month = String(date.getMonth() + 1).padStart(2, '0')
