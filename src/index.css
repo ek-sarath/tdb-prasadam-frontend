@@ -24,6 +24,7 @@
   --font-body: 'Mukta', sans-serif;
 
   --radius-control: 0.5rem;
+  --spacing-menu: max(24rem, calc(100dvh - 14rem));
 }
 
 @layer base {
@@ -47,6 +48,16 @@
     outline: 3px solid var(--color-ink);
     outline-offset: 2px;
     box-shadow: 0 0 0 2px var(--color-turmeric);
+  }
+}
+
+@utility menu-scroll {
+  @media (width >= theme(--breakpoint-lg)) {
+    overflow-y: auto;
+    margin-right: -0.75rem;
+    padding-right: 0.75rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-leaf) var(--color-leaf-tint);
   }
 }
 
