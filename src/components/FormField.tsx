@@ -25,7 +25,7 @@ export function FormField({ label, error, children }: FormFieldProps) {
       {children({
         id,
         className:
-          'min-h-12 w-full rounded-control border-2 border-edge bg-surface px-4 text-lg aria-invalid:border-danger aria-invalid:bg-danger-tint',
+          'min-h-12 w-full rounded-control border-2 border-edge bg-surface px-4 text-lg aria-invalid:border-danger aria-invalid:bg-danger-tint disabled:cursor-not-allowed disabled:bg-leaf-tint',
         'aria-invalid': Boolean(error),
         'aria-describedby': error ? errorId : undefined,
       })}

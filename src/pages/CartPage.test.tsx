@@ -1,9 +1,7 @@
 import { cleanup, screen, within } from '@testing-library/react'
 import type { UserEvent } from '@testing-library/user-event'
 import { expect, test } from 'vitest'
-import { counters } from '../api/seed'
 import { renderApp } from '../test/renderApp'
-import { toLocalIsoDate } from '../utils/date'
 
 async function fillCart(user: UserEvent) {
   await user.click(await screen.findByRole('button', { name: 'Add Aravana' }))
@@ -56,23 +54,6 @@ test('the cart is still there after a refresh', async () => {
 
   expect(cartItems().getByText('₹250')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Cart (3)' })).toBeInTheDocument()
-})
-
-test('the complete message goes away when the details are edited', async () => {
-  const user = await openFilledCart()
-  await screen.findByRole('option', { name: counters[0].name })
-  await user.type(screen.getByLabelText("Devotee's name"), 'Lakshmi Nair')
-  await user.type(screen.getByLabelText('Phone number'), '9876543210')
-  await user.selectOptions(screen.getByLabelText('Collection counter'), counters[0].name)
-  await user.type(screen.getByLabelText('Collection date'), toLocalIsoDate(new Date()))
-  await user.click(screen.getByRole('button', { name: 'Place order' }))
-  expect(await screen.findByText('Your details are complete.')).toBeInTheDocument()
-
-  await user.clear(screen.getByLabelText('Phone number'))
-  await user.click(screen.getByRole('button', { name: 'Place order' }))
-
-  expect(await screen.findByRole('alert')).toHaveTextContent('Enter a 10-digit mobile number')
-  expect(screen.queryByText('Your details are complete.')).not.toBeInTheDocument()
 })
 
 test("Back to temples opens the cart's temple", async () => {

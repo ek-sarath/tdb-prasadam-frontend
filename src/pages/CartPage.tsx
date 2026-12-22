@@ -1,10 +1,13 @@
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { CartLines } from '../components/CartLines'
 import { EmptyState } from '../components/EmptyState'
 import { OrderForm } from '../components/OrderForm'
 import { useCart } from '../hooks/useCart'
 import { useCounters } from '../hooks/useCounters'
+import { usePlaceOrder } from '../hooks/usePlaceOrder'
+import type { Order, OrderFormValues } from '../types'
+import type { Confirmation } from '../utils/confirmation'
 import { calculateTotal, formatRupees } from '../utils/money'
 
 function removeButtonId(itemId: string): string {
@@ -12,14 +15,34 @@ function removeButtonId(itemId: string): string {
 }
 
 export function CartPage() {
-  const { cart, changeQuantity, removeFromCart } = useCart()
+  const { cart, changeQuantity, removeFromCart, clearCart } = useCart()
   const countersQuery = useCounters(cart?.templeId)
-  const [hasValidDetails, setHasValidDetails] = useState(false)
+  const { placeOrder, isPlacing, hasFailed, dismissFailure } = usePlaceOrder()
   const headingRef = useRef<HTMLHeadingElement>(null)
   const navigate = useNavigate()
   const itemsPage = {
     pathname: '/',
     search: cart ? new URLSearchParams({ temple: cart.templeId }).toString() : '',
+  }
+
+  function showConfirmation({ id, counterName, collectionDate, total }: Order, templeName: string) {
+    const confirmation: Confirmation = {
+      orderId: id,
+      templeName,
+      counterName,
+      collectionDate,
+      total,
+    }
+    clearCart()
+    void navigate('/confirmation', { replace: true, state: confirmation })
+  }
+
+  function submitOrder(values: OrderFormValues) {
+    if (!cart) return
+    const lines = cart.lines.map(({ itemId, quantity }) => ({ itemId, quantity }))
+    placeOrder({ ...values, templeId: cart.templeId, lines }, (order) =>
+      showConfirmation(order, cart.templeName),
+    )
   }
 
   function removeLine(itemId: string) {
@@ -57,14 +80,14 @@ export function CartPage() {
                 Add more items
               </Link>
             </div>
-            <div className="px-5">
+            <fieldset disabled={isPlacing} className="min-w-0 px-5">
               <CartLines
                 lines={cart.lines}
                 removeButtonId={removeButtonId}
                 onQuantityChange={changeQuantity}
                 onRemove={removeLine}
               />
-            </div>
+            </fieldset>
             <p className="flex flex-wrap items-baseline justify-between gap-x-4 border-t-4 border-dashed border-turmeric-tint bg-turmeric px-5 py-4 text-xl font-semibold">
               Total
               <strong className="font-display text-5xl leading-none tabular-nums">
@@ -73,7 +96,7 @@ export function CartPage() {
             </p>
           </section>
           <div
-            onChange={() => setHasValidDetails(false)}
+            onChange={dismissFailure}
             className="rounded-control border-2 border-leaf bg-surface p-5 lg:p-8"
           >
             <OrderForm
@@ -81,11 +104,10 @@ export function CartPage() {
               isLoadingCounters={countersQuery.isFetching}
               hasCounterError={countersQuery.isLoadingError && !countersQuery.isFetching}
               onRetryCounters={() => void countersQuery.refetch()}
-              onSubmit={() => setHasValidDetails(true)}
+              isPlacing={isPlacing}
+              hasFailed={hasFailed}
+              onSubmit={submitOrder}
             />
-            <p role="status" className="mt-4 text-lg font-semibold text-success">
-              {hasValidDetails && 'Your details are complete.'}
-            </p>
           </div>
         </div>
       ) : (
