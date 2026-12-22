@@ -62,6 +62,7 @@
 @utility menu-scroll {
   @media (width >= theme(--breakpoint-lg)) {
     overflow-y: auto;
+    scroll-padding-block: 0.75rem;
     margin-right: -0.75rem;
     padding-right: 0.75rem;
     scrollbar-width: thin;
