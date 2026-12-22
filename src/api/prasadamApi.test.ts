@@ -89,6 +89,8 @@ describe('creating an order', () => {
     ['an empty phone number', { phone: '' }],
     ['an invalid phone number', { phone: '12345' }],
     ['a past date', { collectionDate: toLocalIsoDate(addDays(new Date(), -1)) }],
+    ['a date with a five-digit year', { collectionDate: '20260-12-22' }],
+    ['a date that is not a date', { collectionDate: 'tomorrow' }],
     ["another temple's counter", { counterId: 'amb-east' }],
     ['no items', { lines: [] }],
     ['an unknown item', { lines: [{ itemId: 'unknown', quantity: 1 }] }],

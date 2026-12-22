@@ -1,11 +1,11 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import type { UserEvent } from '@testing-library/user-event'
 import { beforeEach, expect, test } from 'vitest'
 import { networkConfig } from '../api/network'
 import { getOrders } from '../api/prasadamApi'
 import { renderApp } from '../test/renderApp'
 import type { Cart } from '../types'
-import { saveCart } from '../utils/cartStorage'
+import { CART_STORAGE_KEY, saveCart } from '../utils/cartStorage'
 import { formatLongDate, toLocalIsoDate } from '../utils/date'
 
 const cart: Cart = {
@@ -103,6 +103,18 @@ test('keeps the cart and form after a failure, and a retry places one order', as
   expect(await countOrders()).toBe(ordersBefore + 1)
 })
 
+test('the failure message goes away when the details are edited', async () => {
+  const user = renderApp('/cart')
+  await fillForm(user)
+  networkConfig.failureRate = 1
+  await user.click(placeButton())
+  expect(await screen.findByRole('alert')).toHaveTextContent('We couldn’t place your order.')
+
+  await user.clear(screen.getByLabelText('Phone number'))
+
+  expect(screen.queryByText(/We couldn’t place your order/)).not.toBeInTheDocument()
+})
+
 test('still confirms the order after leaving the cart while it is being placed', async () => {
   const user = renderApp('/cart')
   await fillForm(user)
@@ -114,6 +126,22 @@ test('still confirms the order after leaving the cart while it is being placed',
 
   await findSlowConfirmation()
   await waitFor(() => expect(screen.getByRole('link', { name: 'Cart (0)' })).toBeInTheDocument())
+})
+
+test('still confirms the order when another tab empties the cart while it is being placed', async () => {
+  const user = renderApp('/cart')
+  await fillForm(user)
+  slowDownNetwork()
+  await user.click(placeButton())
+  await screen.findByRole('button', { name: 'Placing order…' })
+
+  act(() => {
+    saveCart(null)
+    window.dispatchEvent(new StorageEvent('storage', { key: CART_STORAGE_KEY }))
+  })
+
+  await findSlowConfirmation()
+  expect(screen.getByText(cart.templeName)).toBeInTheDocument()
 })
 
 test('opening the confirmation without an order offers the items', async () => {

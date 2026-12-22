@@ -5,18 +5,18 @@ import type { Order, OrderRequest } from '../types'
 
 type OrderDetails = Omit<OrderRequest, 'requestId'>
 
-export function usePlaceOrder(onPlaced: (order: Order) => void) {
+export function usePlaceOrder(onPlaced: (order: Order, templeName: string) => void) {
   const isInFlight = useRef(false)
   const lastRequest = useRef({ fingerprint: '', requestId: '' })
-  const { mutate, isPending, isError } = useMutation({
-    mutationFn: createOrder,
-    onSuccess: onPlaced,
+  const { mutate, reset, isPending, isError } = useMutation({
+    mutationFn: ({ request }: { request: OrderRequest; templeName: string }) => createOrder(request),
+    onSuccess: (order, { templeName }) => onPlaced(order, templeName),
     onSettled: () => {
       isInFlight.current = false
     },
   })
 
-  function placeOrder(details: OrderDetails) {
+  function placeOrder(details: OrderDetails, templeName: string) {
     if (isInFlight.current) return
     isInFlight.current = true
 
@@ -24,8 +24,8 @@ export function usePlaceOrder(onPlaced: (order: Order) => void) {
     if (fingerprint !== lastRequest.current.fingerprint) {
       lastRequest.current = { fingerprint, requestId: crypto.randomUUID() }
     }
-    mutate({ ...details, requestId: lastRequest.current.requestId })
+    mutate({ request: { ...details, requestId: lastRequest.current.requestId }, templeName })
   }
 
-  return { placeOrder, isPlacing: isPending, hasFailed: isError }
+  return { placeOrder, isPlacing: isPending, hasFailed: isError, dismissFailure: reset }
 }

@@ -17,7 +17,7 @@ function removeButtonId(itemId: string): string {
 export function CartPage() {
   const { cart, changeQuantity, removeFromCart, clearCart } = useCart()
   const countersQuery = useCounters(cart?.templeId)
-  const { placeOrder, isPlacing, hasFailed } = usePlaceOrder(showConfirmation)
+  const { placeOrder, isPlacing, hasFailed, dismissFailure } = usePlaceOrder(showConfirmation)
   const headingRef = usePageHeading('Your cart')
   const navigate = useNavigate()
   const itemsPage = {
@@ -25,10 +25,10 @@ export function CartPage() {
     search: cart ? new URLSearchParams({ temple: cart.templeId }).toString() : '',
   }
 
-  function showConfirmation({ id, counterName, collectionDate, total }: Order) {
+  function showConfirmation({ id, counterName, collectionDate, total }: Order, templeName: string) {
     const confirmation: Confirmation = {
       orderId: id,
-      templeName: cart?.templeName ?? '',
+      templeName,
       counterName,
       collectionDate,
       total,
@@ -40,7 +40,7 @@ export function CartPage() {
   function submitOrder(values: OrderFormValues) {
     if (!cart) return
     const lines = cart.lines.map(({ itemId, quantity }) => ({ itemId, quantity }))
-    placeOrder({ ...values, templeId: cart.templeId, lines })
+    placeOrder({ ...values, templeId: cart.templeId, lines }, cart.templeName)
   }
 
   function removeLine(itemId: string) {
@@ -93,7 +93,10 @@ export function CartPage() {
               </strong>
             </p>
           </section>
-          <div className="rounded-control border-2 border-leaf bg-surface p-5 lg:p-8">
+          <div
+            onChange={dismissFailure}
+            className="rounded-control border-2 border-leaf bg-surface p-5 lg:p-8"
+          >
             <OrderForm
               counters={countersQuery.data ?? []}
               isLoadingCounters={countersQuery.isFetching}
