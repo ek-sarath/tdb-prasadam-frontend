@@ -23,6 +23,13 @@ beforeEach(() => saveCart(cart))
 const placeButton = () => screen.getByRole('button', { name: 'Place order' })
 const countOrders = async () => (await getOrders({ page: 1, pageSize: 1 })).totalCount
 
+function slowDownNetwork() {
+  Object.assign(networkConfig, { minDelayMs: 600, maxDelayMs: 600 })
+}
+
+const findSlowConfirmation = () =>
+  screen.findByRole('heading', { name: 'Order placed' }, { timeout: 3000 })
+
 async function fillForm(user: UserEvent) {
   await screen.findByRole('option', { name: 'Pampa Counter' })
   await user.type(screen.getByLabelText("Devotee's name"), 'Lakshmi Nair')
@@ -48,7 +55,8 @@ test('shows the order number, counter, date and total, and empties the cart', as
 
   await user.click(placeButton())
 
-  expect(await screen.findByRole('heading', { name: 'Order placed' })).toHaveFocus()
+  const heading = await screen.findByRole('heading', { name: 'Order placed' })
+  await waitFor(() => expect(heading).toHaveFocus())
   expect(screen.getByText(/^TDB-\d+$/)).toBeInTheDocument()
   expect(screen.getByText('Pampa Counter')).toBeInTheDocument()
   expect(screen.getByText(formatLongDate(today))).toBeInTheDocument()
@@ -59,7 +67,7 @@ test('shows the order number, counter, date and total, and empties the cart', as
 test('locks the cart and form while the order is being placed', async () => {
   const user = renderApp('/cart')
   await fillForm(user)
-  Object.assign(networkConfig, { minDelayMs: 100, maxDelayMs: 100 })
+  slowDownNetwork()
 
   await user.click(placeButton())
 
@@ -69,7 +77,7 @@ test('locks the cart and form while the order is being placed', async () => {
   )
   expect(screen.getByLabelText("Devotee's name")).toBeDisabled()
   expect(screen.getByRole('button', { name: 'Remove Aravana' })).toBeDisabled()
-  await screen.findByRole('heading', { name: 'Order placed' })
+  await findSlowConfirmation()
 })
 
 test('keeps the cart and form after a failure, and a retry places one order', async () => {
@@ -98,13 +106,13 @@ test('keeps the cart and form after a failure, and a retry places one order', as
 test('still confirms the order after leaving the cart while it is being placed', async () => {
   const user = renderApp('/cart')
   await fillForm(user)
-  Object.assign(networkConfig, { minDelayMs: 100, maxDelayMs: 100 })
+  slowDownNetwork()
 
   await user.click(placeButton())
   await screen.findByRole('button', { name: 'Placing order…' })
   await user.click(screen.getByRole('link', { name: 'Prasadam pre-order' }))
 
-  await screen.findByRole('heading', { name: 'Order placed' })
+  await findSlowConfirmation()
   await waitFor(() => expect(screen.getByRole('link', { name: 'Cart (0)' })).toBeInTheDocument())
 })
 
